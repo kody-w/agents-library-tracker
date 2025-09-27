@@ -1,0 +1,66 @@
+name: Analyze Agent Library Changes
+
+on:
+  push:
+    paths:
+      - 'agents-library.csv'
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Get full history for comparisons
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install pandas numpy matplotlib seaborn
+    
+    - name: Create snapshot
+      run: |
+        TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+        DATE=$(date +%Y-%m-%d)
+        cp agents-library.csv "data/snapshots/snapshot_${TIMESTAMP}.csv"
+        echo "SNAPSHOT_FILE=data/snapshots/snapshot_${TIMESTAMP}.csv" >> $GITHUB_ENV
+        echo "SNAPSHOT_DATE=${DATE}" >> $GITHUB_ENV
+    
+    - name: Analyze changes
+      run: |
+        python3 scripts/analyze_snapshot.py agents-library.csv
+    
+    - name: Generate report
+      run: |
+        python3 scripts/generate_report.py
+    
+    - name: Update dashboard
+      run: |
+        python3 scripts/update_dashboard.py
+    
+    - name: Commit changes
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        
+        git add -A
+        
+        if git diff --staged --quiet; then
+          echo "No changes to commit"
+        else
+          # Count changes
+          TOTAL_AGENTS=$(python3 -c "import pandas as pd; df = pd.read_csv('agents-library.csv'); print(len(df))")
+          git commit -m "📊 Snapshot: ${TOTAL_AGENTS} agents tracked - ${SNAPSHOT_DATE}"
+          git push
+        fi

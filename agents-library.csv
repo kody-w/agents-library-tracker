@@ -1,0 +1,4 @@
+Name,Image,Description,One-Pager,Demo,Agent Type,Industry,Function,Components + Systems,Additional Resources,Source
+"Sample Agent 1","icon1.png","AI assistant for code review","https://example.com/onepager1","Available","Code Assistant","Technology","Development","GPT-4, Python",1.0,"OpenAI"
+"Sample Agent 2","icon2.png","Customer service automation","https://example.com/onepager2","Available","Chatbot","Customer Service","Support","Claude, Node.js",2.0,"Anthropic"
+"Sample Agent 3","icon3.png","Data analysis agent","","Demo pending","Analytics","Finance","Analysis","Custom ML, R",,""
